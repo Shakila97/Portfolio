@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import { adminFetch } from "@/lib/adminFetch";
 
 interface Achievement {
     id: string;
@@ -61,7 +62,7 @@ export function AchievementsManager() {
             formData.append("file", file);
             formData.append("folder", "achievements");
 
-            const response = await fetch("/api/upload", {
+            const response = await adminFetch("/api/upload", {
                 method: "POST",
                 body: formData,
             });
@@ -101,7 +102,7 @@ export function AchievementsManager() {
 
         try {
             if (editingAchievement) {
-                await fetch("/api/achievements", {
+                await adminFetch("/api/achievements", {
                     method: "PUT",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
@@ -110,7 +111,7 @@ export function AchievementsManager() {
                     }),
                 });
             } else {
-                await fetch("/api/achievements", {
+                await adminFetch("/api/achievements", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(achievementData),
@@ -131,7 +132,7 @@ export function AchievementsManager() {
         if (!confirm("Are you sure you want to delete this achievement?")) return;
 
         try {
-            await fetch(`/api/achievements?id=${id}`, {
+            await adminFetch(`/api/achievements?id=${id}`, {
                 method: "DELETE",
             });
             fetchAchievements();

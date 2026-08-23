@@ -1,17 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
+import { requireAdmin } from '@/lib/auth';
+
+interface Achievement {
+    id: string;
+    [key: string]: unknown;
+}
 
 const dataFilePath = path.join(process.cwd(), 'lib', 'data', 'achievements.json');
 
 // Helper function to read data
-function readData() {
+function readData(): Achievement[] {
     const fileContents = fs.readFileSync(dataFilePath, 'utf8');
     return JSON.parse(fileContents);
 }
 
 // Helper function to write data
-function writeData(data: any) {
+function writeData(data: Achievement[]) {
     fs.writeFileSync(dataFilePath, JSON.stringify(data, null, 2));
 }
 
@@ -30,6 +36,9 @@ export async function GET() {
 
 // POST - Create a new achievement
 export async function POST(request: NextRequest) {
+    const authError = await requireAdmin(request);
+    if (authError) return authError;
+
     try {
         const achievement = await request.json();
 
@@ -56,6 +65,9 @@ export async function POST(request: NextRequest) {
 
 // PUT - Update an achievement
 export async function PUT(request: NextRequest) {
+    const authError = await requireAdmin(request);
+    if (authError) return authError;
+
     try {
         const body = await request.json();
         const { id, achievement } = body;
@@ -68,7 +80,7 @@ export async function PUT(request: NextRequest) {
         }
 
         const data = readData();
-        const index = data.findIndex((a: any) => a.id === id);
+        const index = data.findIndex((a) => a.id === id);
 
         if (index === -1) {
             return NextResponse.json(
@@ -91,6 +103,9 @@ export async function PUT(request: NextRequest) {
 
 // DELETE - Delete an achievement
 export async function DELETE(request: NextRequest) {
+    const authError = await requireAdmin(request);
+    if (authError) return authError;
+
     try {
         const { searchParams } = new URL(request.url);
         const id = searchParams.get('id');
@@ -103,7 +118,7 @@ export async function DELETE(request: NextRequest) {
         }
 
         const data = readData();
-        const index = data.findIndex((a: any) => a.id === id);
+        const index = data.findIndex((a) => a.id === id);
 
         if (index === -1) {
             return NextResponse.json(

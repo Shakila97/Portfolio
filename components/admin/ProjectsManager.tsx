@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import { adminFetch } from "@/lib/adminFetch";
 
 interface Project {
     id: string;
@@ -61,7 +62,7 @@ export function ProjectsManager() {
             formData.append("file", file);
             formData.append("folder", "projects");
 
-            const response = await fetch("/api/upload", {
+            const response = await adminFetch("/api/upload", {
                 method: "POST",
                 body: formData,
             });
@@ -100,7 +101,7 @@ export function ProjectsManager() {
 
         try {
             if (editingProject) {
-                await fetch("/api/projects", {
+                await adminFetch("/api/projects", {
                     method: "PUT",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
@@ -110,7 +111,7 @@ export function ProjectsManager() {
                     }),
                 });
             } else {
-                await fetch("/api/projects", {
+                await adminFetch("/api/projects", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
@@ -134,7 +135,7 @@ export function ProjectsManager() {
         if (!confirm("Are you sure you want to delete this project?")) return;
 
         try {
-            await fetch(`/api/projects?mode=${mode}&id=${id}`, {
+            await adminFetch(`/api/projects?mode=${mode}&id=${id}`, {
                 method: "DELETE",
             });
             fetchProjects();

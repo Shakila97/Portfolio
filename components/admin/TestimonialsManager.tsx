@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { adminFetch } from "@/lib/adminFetch";
 
 interface Testimonial {
     id: string;
@@ -55,7 +56,7 @@ export function TestimonialsManager() {
         try {
             if (editingTestimonial) {
                 // Update
-                await fetch("/api/testimonials", {
+                await adminFetch("/api/testimonials", {
                     method: "PUT",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
@@ -65,7 +66,7 @@ export function TestimonialsManager() {
                 });
             } else {
                 // Create
-                await fetch("/api/testimonials", {
+                await adminFetch("/api/testimonials", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(testimonialData),
@@ -85,7 +86,7 @@ export function TestimonialsManager() {
         if (!confirm("Are you sure you want to delete this testimonial?")) return;
 
         try {
-            await fetch(`/api/testimonials?id=${id}`, {
+            await adminFetch(`/api/testimonials?id=${id}`, {
                 method: "DELETE",
             });
             fetchTestimonials();
@@ -135,7 +136,7 @@ export function TestimonialsManager() {
                             </div>
 
                             {/* Content */}
-                            <p className="text-secondary mb-4 line-clamp-3">"{testimonial.content}"</p>
+                            <p className="text-secondary mb-4 line-clamp-3">&quot;{testimonial.content}&quot;</p>
 
                             {/* Author */}
                             <div className="mb-4">

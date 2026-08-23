@@ -1,17 +1,29 @@
 import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
+import { requireAdmin } from '@/lib/auth';
+
+interface Project {
+    id: string;
+    [key: string]: unknown;
+}
+
+interface ProjectsData {
+    developer: Project[];
+    designer: Project[];
+    [key: string]: Project[];
+}
 
 const dataFilePath = path.join(process.cwd(), 'lib', 'data', 'projects.json');
 
 // Helper function to read data
-function readData() {
+function readData(): ProjectsData {
     const fileContents = fs.readFileSync(dataFilePath, 'utf8');
     return JSON.parse(fileContents);
 }
 
 // Helper function to write data
-function writeData(data: any) {
+function writeData(data: ProjectsData) {
     fs.writeFileSync(dataFilePath, JSON.stringify(data, null, 2));
 }
 
@@ -38,6 +50,9 @@ export async function GET(request: NextRequest) {
 
 // POST - Create a new project
 export async function POST(request: NextRequest) {
+    const authError = await requireAdmin(request);
+    if (authError) return authError;
+
     try {
         const body = await request.json();
         const { mode, project } = body;
@@ -75,6 +90,9 @@ export async function POST(request: NextRequest) {
 
 // PUT - Update a project
 export async function PUT(request: NextRequest) {
+    const authError = await requireAdmin(request);
+    if (authError) return authError;
+
     try {
         const body = await request.json();
         const { mode, id, project } = body;
@@ -87,7 +105,7 @@ export async function PUT(request: NextRequest) {
         }
 
         const data = readData();
-        const index = data[mode].findIndex((p: any) => p.id === id);
+        const index = data[mode].findIndex((p) => p.id === id);
 
         if (index === -1) {
             return NextResponse.json(
@@ -110,6 +128,9 @@ export async function PUT(request: NextRequest) {
 
 // DELETE - Delete a project
 export async function DELETE(request: NextRequest) {
+    const authError = await requireAdmin(request);
+    if (authError) return authError;
+
     try {
         const { searchParams } = new URL(request.url);
         const mode = searchParams.get('mode');
@@ -123,7 +144,7 @@ export async function DELETE(request: NextRequest) {
         }
 
         const data = readData();
-        const index = data[mode].findIndex((p: any) => p.id === id);
+        const index = data[mode].findIndex((p) => p.id === id);
 
         if (index === -1) {
             return NextResponse.json(

@@ -22,13 +22,28 @@ export function Contact() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsSubmitting(true);
+        setSubmitStatus("idle");
 
-        setTimeout(() => {
-            setIsSubmitting(false);
+        try {
+            const response = await fetch("/api/contact", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(formData),
+            });
+
+            if (!response.ok) {
+                throw new Error("Request failed");
+            }
+
             setSubmitStatus("success");
             setFormData({ name: "", email: "", message: "" });
+        } catch (error) {
+            console.error("Failed to send message:", error);
+            setSubmitStatus("error");
+        } finally {
+            setIsSubmitting(false);
             setTimeout(() => setSubmitStatus("idle"), 3000);
-        }, 1000);
+        }
     };
 
     const handleChange = (
@@ -126,6 +141,13 @@ export function Contact() {
                     {submitStatus === "success" && (
                         <div className="p-3 lg:p-4 bg-accent/10 border border-accent rounded-lg text-center">
                             <p className="text-accent text-sm">Message sent successfully! I&apos;ll get back to you soon.</p>
+                        </div>
+                    )}
+
+                    {/* Error Message */}
+                    {submitStatus === "error" && (
+                        <div className="p-3 lg:p-4 bg-red-500/10 border border-red-500 rounded-lg text-center">
+                            <p className="text-red-500 text-sm">Something went wrong. Please try again or email me directly.</p>
                         </div>
                     )}
                 </form>

@@ -10,9 +10,10 @@ This portfolio website includes a built-in Content Management System (CMS) that 
 
 ## Accessing the Admin Panel
 
-1. Navigate to `/admin` in your browser (e.g., `http://localhost:3000/admin`)
-2. Enter the admin password (default: `admin123`)
-3. You'll be redirected to the CMS dashboard
+1. Set `ADMIN_PASSWORD` and `SESSION_SECRET` in your `.env.local` (see `.env.example`)
+2. Navigate to `/admin` in your browser (e.g., `http://localhost:3000/admin`)
+3. Enter the admin password
+4. You'll be redirected to the CMS dashboard
 
 ## Features
 
@@ -79,28 +80,36 @@ All content is stored in JSON files located in `/lib/data/`:
 - `PUT /api/testimonials` - Update existing testimonial
 - `DELETE /api/testimonials?id=<id>` - Delete testimonial
 
+### Contact Form
+- `POST /api/contact` - Sends a message from the site's contact form via
+  [Resend](https://resend.com). Requires `RESEND_API_KEY` and `CONTACT_TO_EMAIL` to be
+  set (see `.env.example`); returns 500 if unconfigured.
+
 ## Security
 
-⚠️ **Important**: The current authentication is basic and for development purposes only.
+Admin login is protected by a password stored in the `ADMIN_PASSWORD` environment
+variable, verified server-side against a signed, httpOnly session cookie (JWT, signed
+with `SESSION_SECRET`). Session cookies expire after 8 hours. All mutating admin API
+requests (`POST`/`PUT`/`DELETE` on `/api/projects`, `/api/achievements`,
+`/api/testimonials`, and `/api/upload`) require both a valid session cookie and a
+matching CSRF token (double-submit cookie pattern) — public `GET` requests remain
+unauthenticated so the site itself can render.
 
-For production, you should:
-1. Implement proper authentication (NextAuth.js, Auth0, etc.)
-2. Add environment variables for sensitive data
-3. Implement role-based access control
-4. Add CSRF protection
-5. Use a proper database instead of JSON files
+This covers points 1–4 of what a from-scratch CMS needs for reasonable production
+security (real auth, env-var secrets, single-admin access control, CSRF protection).
+One item is still open by design, since it's a bigger, separate undertaking:
+
+- **Real database** — content is still stored in flat JSON files under `/lib/data/`.
+  This is fine for a single-admin personal site, but doesn't hold up under concurrent
+  writes or scale. Migrating to a real database (e.g. SQLite via Prisma, or Postgres)
+  is a good next step if that becomes a problem.
 
 ## Customization
 
 ### Changing the Admin Password
 
-Edit `/app/admin/page.tsx` and modify the password check:
-
-```typescript
-if (password === "your-new-password") {
-  setIsAuthenticated(true);
-}
-```
+Set `ADMIN_PASSWORD` in your `.env.local` file (see `.env.example`) and restart the
+dev server / redeploy. No code changes needed.
 
 ---
 

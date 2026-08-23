@@ -1,17 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
+import { requireAdmin } from '@/lib/auth';
+
+interface Testimonial {
+    id: string;
+    [key: string]: unknown;
+}
 
 const dataFilePath = path.join(process.cwd(), 'lib', 'data', 'testimonials.json');
 
 // Helper function to read data
-function readData() {
+function readData(): Testimonial[] {
     const fileContents = fs.readFileSync(dataFilePath, 'utf8');
     return JSON.parse(fileContents);
 }
 
 // Helper function to write data
-function writeData(data: any) {
+function writeData(data: Testimonial[]) {
     fs.writeFileSync(dataFilePath, JSON.stringify(data, null, 2));
 }
 
@@ -30,6 +36,9 @@ export async function GET() {
 
 // POST - Create a new testimonial
 export async function POST(request: NextRequest) {
+    const authError = await requireAdmin(request);
+    if (authError) return authError;
+
     try {
         const testimonial = await request.json();
 
@@ -56,6 +65,9 @@ export async function POST(request: NextRequest) {
 
 // PUT - Update a testimonial
 export async function PUT(request: NextRequest) {
+    const authError = await requireAdmin(request);
+    if (authError) return authError;
+
     try {
         const body = await request.json();
         const { id, testimonial } = body;
@@ -68,7 +80,7 @@ export async function PUT(request: NextRequest) {
         }
 
         const data = readData();
-        const index = data.findIndex((t: any) => t.id === id);
+        const index = data.findIndex((t) => t.id === id);
 
         if (index === -1) {
             return NextResponse.json(
@@ -91,6 +103,9 @@ export async function PUT(request: NextRequest) {
 
 // DELETE - Delete a testimonial
 export async function DELETE(request: NextRequest) {
+    const authError = await requireAdmin(request);
+    if (authError) return authError;
+
     try {
         const { searchParams } = new URL(request.url);
         const id = searchParams.get('id');
@@ -103,7 +118,7 @@ export async function DELETE(request: NextRequest) {
         }
 
         const data = readData();
-        const index = data.findIndex((t: any) => t.id === id);
+        const index = data.findIndex((t) => t.id === id);
 
         if (index === -1) {
             return NextResponse.json(
