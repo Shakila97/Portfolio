@@ -9,6 +9,17 @@
   --color-surface-elevated: #1a1a1a;
   --color-border: #2a2a2a;
 
+  /* Dot matrix theme - public site only, admin keeps the palette above */
+  --color-night: #16131f;
+  --color-night-raised: #1f1a2c;
+  --color-unlit: #3a3450;
+  --color-dim: #a39ac2;
+  --color-lilac: #cfc8e8;
+  --color-bright: #f4f1ff;
+  --color-ember: #ff7a59;
+  --font-dots: var(--font-doto), monospace;
+  --font-body: var(--font-instrument), system-ui, sans-serif;
+
   /* Spacing - Custom large scales */
   --spacing-120: 120px;
 
@@ -92,4 +103,46 @@ html {
 }
 .scrollbar-hide::-webkit-scrollbar {
   display: none;             /* Chrome, Safari, Opera */
-}
+}
+
+/* Public site */
+.dot-site {
+  background: var(--color-night);
+  color: var(--color-lilac);
+  font-family: var(--font-body);
+  min-height: 100vh;
+}
+
+.dot-site ::selection {
+  background: var(--color-ember);
+  color: var(--color-night);
+}
+
+.dot-site :focus-visible:not(input, textarea) {
+  outline: 2px solid var(--color-ember);
+  outline-offset: 4px;
+}
+
+.dot-site section[id] {
+  scroll-margin-top: 4rem;
+}
+
+.dot-heading {
+  font-family: var(--font-dots);
+  font-weight: 900;
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--color-bright);
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  html.scroll-smooth {
+    scroll-behavior: auto;
+  }
+  .dot-site * {
+    transition-duration: 0.01ms !important;
+  }
+}

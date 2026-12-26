@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Doto, Instrument_Sans, Inter } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
@@ -8,14 +8,26 @@ const inter = Inter({
   display: "swap",
 });
 
+const doto = Doto({
+  variable: "--font-doto",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const instrument = Instrument_Sans({
+  variable: "--font-instrument",
+  subsets: ["latin"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Portfolio | Shakila Sandun",
-  description: "A modern portfolio showcasing web development and design projects built with Next.js 16, React 19, and Tailwind CSS v4",
-  keywords: ["portfolio", "web developer", "designer", "Next.js", "React", "Tailwind CSS"],
+  title: "Shakila Sandun | Creative Technologist",
+  description: "Shakila Sandun is a creative technologist working across code and design.",
+  keywords: ["creative technologist", "portfolio", "web developer", "designer", "Next.js", "React", "Tailwind CSS"],
   authors: [{ name: "Shakila Sandun" }],
   openGraph: {
-    title: "Portfolio | Developer & Designer",
-    description: "A modern portfolio showcasing web development and design projects",
+    title: "Shakila Sandun | Creative Technologist",
+    description: "Creative technologist working across code and design.",
     type: "website",
   },
 };
@@ -26,7 +38,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-smooth">
+    <html lang="en" className={`${doto.variable} ${instrument.variable} scroll-smooth`}>
       <body
         className={`${inter.variable} antialiased`}
       >

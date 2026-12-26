@@ -1,6 +1,3 @@
-"use client";
-
-import { useState } from "react";
 import { Navigation } from "@/components/Navigation";
 import {
   Hero,
@@ -13,24 +10,21 @@ import {
 } from "@/components/sections";
 
 /**
- * Home Page - Portfolio
- * Client component that manages the application state (Developer vs Designer mode)
+ * Home page. Everything inside `dot-site` uses the dot matrix theme.
  */
 export default function Home() {
-  const [mode, setMode] = useState<"developer" | "designer">("developer");
-
   return (
-    <>
+    <div className="dot-site">
       <Navigation />
       <main>
-        <Hero mode={mode} setMode={setMode} />
+        <Hero />
+        <Projects />
         <AboutMe />
-        <Projects mode={mode} />
         <Achievements />
         <Testimonials />
         <Contact />
       </main>
       <Footer />
-    </>
+    </div>
   );
 }
